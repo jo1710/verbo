@@ -155,6 +155,19 @@ mark { background: var(--destaque-claro); color: inherit; padding: 0 2px; border
 @media (max-width: 540px) { .refs li, .resultados li { grid-template-columns: 1fr; } }
 .mais { align-self: center; }
 
+.selos { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.selo { font-size: .72em; font-weight: 700; letter-spacing: .03em; padding: 2px 8px; border-radius: 999px; background: var(--destaque-claro); color: var(--destaque); }
+.selo.forte { background: transparent; border: 1px solid var(--ouro); color: var(--ouro); }
+.fonte-nota { font-size: .8em; color: var(--suave); margin: 4px 0 0; }
+
+/* Comentaristas */
+.comentarios { display: flex; flex-direction: column; gap: 14px; }
+.comentario { background: var(--superficie); border: 1px solid var(--linha); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.com-autor { font-size: .9em; color: var(--suave); }
+.com-autor strong { color: var(--ouro); font-size: 1.05em; }
+.com-texto p { margin: 0 0 .7em; overflow-wrap: anywhere; }
+.comentario .row { align-items: center; gap: 14px; }
+
 /* Comparar traduções */
 .comparar { display: flex; flex-direction: column; gap: 12px; }
 .cmp { display: grid; grid-template-columns: 70px 1fr; gap: 12px; }

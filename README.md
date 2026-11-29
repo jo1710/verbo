@@ -7,7 +7,8 @@ Site simples para estudar a Bíblia pelo celular ou pelo computador. Digite um v
 - **O texto bíblico** em 8 traduções em português (ARA, ARC, ACF, NAA, NVI, NVT, NTLH, TB), com botões para **ouvir em voz alta**, copiar e compartilhar.
 - **O significado das palavras no original**: hebraico no Antigo Testamento e grego no Novo, com transliteração, pronúncia, **número de Strong** e quatro obras de referência: **Concordância de Strong**, **Brown-Driver-Briggs** (hebraico), **Thayer** (grego) e **Gesenius** (hebraico). Há links para o Blue Letter Bible e o Bible Hub.
 - **Mais na internet**: resumo da **Wikipédia em português** sobre o livro ou o tema, além de links diretos para os **comentários clássicos** do Bible Hub (Matthew Henry, Barnes, Gill, Clarke e outros), o interlinear, o Blue Letter Bible, o Bible Gateway e o Google.
-- **Referências cruzadas**, tiradas das notas da Tradução Brasileira, da NAA e da ARC. Um toque abre o estudo da referência.
+- **O que dizem os comentaristas** (sem IA): comentários clássicos em domínio público sobre o versículo, de Jamieson-Fausset-Brown, Matthew Henry, John Gill, Adam Clarke, Keil-Delitzsch (AT), Albert Barnes (NT), João Calvino, notas da Bíblia de Genebra e notas Tyndale. Os originais são em inglês, com botão para traduzir.
+- **Referências cruzadas** (sem IA): as mais votadas do OpenBible.info (344 mil ligações, baseadas no Treasury of Scripture Knowledge), junto com as das notas de rodapé da Tradução Brasileira, da NAA e da ARC. Um toque abre o estudo da referência.
 - **Comparação** do mesmo trecho em todas as traduções.
 - **Contexto do livro**: autor, época, gênero e resumo dos 66 livros.
 - **Busca por palavra ou frase** (ex.: “misericórdia”, “bom pastor”).
@@ -69,6 +70,8 @@ ia/                     módulo opcional de IA (Cloudflare Worker)
 ## Fontes e créditos
 
 - Textos bíblicos, texto original com números de Strong (Códice de Leningrado / WLC e Novo Testamento grego de Tischendorf), léxicos BDB/Thayer e notas de referência: [bolls.life](https://bolls.life) (API aberta). Os direitos de cada tradução pertencem aos seus editores.
+- Comentários clássicos (domínio público): [Free Use Bible API](https://bible.helloao.org) (`assets/js/fontes.js`).
+- Referências cruzadas: [OpenBible.info](https://www.openbible.info/labs/cross-references/), licença CC BY 4.0, via Free Use Bible API.
 - Léxico completo de cada palavra: [Blue Letter Bible](https://www.blueletterbible.org).
 - Fontes tipográficas: Literata, Figtree e Noto Serif Hebrew (Google Fonts).
 

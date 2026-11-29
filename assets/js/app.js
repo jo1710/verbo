@@ -1,5 +1,6 @@
 import { LIVROS, BIBLEHUB, livroPorNumero, lerReferencia, nomeRef, wikiBusca } from "./livros.js";
 import * as api from "./api.js";
+import * as fontes from "./fontes.js";
 import { IA_URL, TRADUCAO_PADRAO } from "./config.js";
 
 /* =========================================================
@@ -201,6 +202,7 @@ async function estudar(ref, rotulo) {
   const secRefs = secao("Referências cruzadas", "Toque numa referência para estudá-la.", carregando("Buscando referências…"));
   const secComparar = secao("Comparar traduções", null, el("button", { class: "btn", type: "button", text: "Mostrar em todas as traduções", onclick: e => comparar(e.currentTarget.parentElement, livro, cap, doTrecho.map(v => v.verse)) }));
   vista.append(secPalavras, secRefs);
+  if (v1) vista.append(secaoComentarios(livro, cap, v1));
   if (IA_URL) vista.append(secaoIA());
   vista.append(secComparar, secContexto, secaoInternet({ livro, cap, v1 }));
   if (!v1) { secPalavras.remove(); secRefs.remove(); }
@@ -422,33 +424,134 @@ function botaoPesquisaIA(assunto, ehTexto) {
   return el("div", { class: "pesquisa-ia" }, botao, saida);
 }
 
-/* ----- Referências cruzadas (notas da Tradução Brasileira e da NAA) ----- */
+/* ----- Referências cruzadas: OpenBible.info (ordenadas por relevância) + notas da TB, NAA e ARC ----- */
 async function carregarReferencias(corpo, livro, cap, v1, v2, minha) {
-  const fontes = await Promise.all(["TB10", "NAA", "ARC09"].map(t => api.capituloComNotas(t, livro.n, cap).catch(() => [])));
+  const [aberta, notas] = await Promise.all([
+    fontes.referencias(livro.n, cap, v1, v2, 40).catch(() => []),
+    Promise.all(["TB10", "NAA", "ARC09"].map(t => api.capituloComNotas(t, livro.n, cap).catch(() => [])))
+  ]);
   if (minha !== geracao) return;
-  const refs = new Map();
-  fontes.flat().filter(v => v && v.verse >= v1 && v.verse <= v2 && v.comment).forEach(v => {
+
+  // referências das notas de rodapé das traduções em português
+  const dasNotas = new Map();
+  notas.flat().filter(v => v && v.verse >= v1 && v.verse <= v2 && v.comment).forEach(v => {
     const re = /href='\/[A-Z0-9]+\/(\d+)\/(\d+)\/(\d+)(?:-(\d+))?'/g;
     let m;
     while ((m = re.exec(v.comment))) {
       const b = +m[1], c = +m[2], a = +m[3], z = m[4] ? +m[4] : a;
       if (b === livro.n && c === cap && a >= v1 && a <= v2) continue;
-      const k = `${b}/${c}/${a}`;
-      if (!refs.has(k) && livroPorNumero(b)) refs.set(k, { b, c, a, z });
+      if (livroPorNumero(b)) dasNotas.set(`${b}/${c}/${a}`, { livro: b, cap: c, v1: a, v2: z, votos: 0 });
     }
   });
-  const lista = [...refs.values()].slice(0, 15);
-  if (!lista.length) { corpo.replaceChildren(el("p", { class: "sub", text: "Este trecho não tem referências cruzadas nas notas das traduções. Experimente a busca por uma palavra-chave dele." })); return; }
+  // junta as duas fontes: primeiro as mais votadas; as que também estão nas notas ganham destaque
+  const lista = aberta.map(r => ({ ...r, nasNotas: dasNotas.has(`${r.livro}/${r.cap}/${r.v1}`) }));
+  const ja = new Set(lista.map(r => `${r.livro}/${r.cap}/${r.v1}`));
+  dasNotas.forEach((r, k) => { if (!ja.has(k)) lista.push({ ...r, nasNotas: true }); });
+  lista.sort((a, b) => (b.nasNotas - a.nasNotas) * 50 + (b.votos - a.votos));
+  if (!lista.length) { corpo.replaceChildren(el("p", { class: "sub", text: "Não encontrei referências cruzadas para este trecho." })); return; }
+
   const ul = el("ul", { class: "refs" });
-  corpo.replaceChildren(ul);
-  for (const r of lista) {
-    const nome = nomeRef(livroPorNumero(r.b), r.c, r.a, r.z);
-    const txt = el("div", { class: "rtexto", text: "…" });
-    ul.append(el("li", null,
-      el("div", null, el("button", { class: "refbtn", type: "button", text: nome, onclick: () => irPara(nome) })),
-      txt));
-    api.versiculo(trad, r.b, r.c, r.a).then(v => { txt.textContent = textoLimpo(v.text) + (r.z > r.a ? " …" : ""); }).catch(() => { txt.textContent = ""; });
+  const mostrar = n => {
+    lista.slice(ul.children.length, n).forEach(r => {
+      const nome = nomeRef(livroPorNumero(r.livro), r.cap, r.v1, r.v2);
+      const txt = el("div", { class: "rtexto", text: "…" });
+      const selos = el("div", { class: "selos" },
+        r.nasNotas ? el("span", { class: "selo", text: "nas notas da Bíblia" }) : null,
+        r.votos >= 100 ? el("span", { class: "selo forte", text: "ligação forte" }) : null);
+      ul.append(el("li", null,
+        el("div", null, el("button", { class: "refbtn", type: "button", text: nome, onclick: () => irPara(nome) })),
+        el("div", null, txt, selos.children.length ? selos : null)));
+      api.versiculo(trad, r.livro, r.cap, r.v1).then(v => { txt.textContent = textoLimpo(v.text) + (r.v2 > r.v1 ? " …" : ""); }).catch(() => { txt.textContent = ""; });
+    });
+    mais.hidden = ul.children.length >= lista.length;
+  };
+  const mais = el("button", { class: "btn", type: "button", text: "Mostrar mais referências", onclick: () => mostrar(ul.children.length + 15) });
+  corpo.replaceChildren(ul, mais,
+    el("p", { class: "fonte-nota", text: "Fontes: OpenBible.info (referências votadas por leitores, a partir do Treasury of Scripture Knowledge) e notas de rodapé da Tradução Brasileira, NAA e ARC." }));
+  mostrar(12);
+}
+
+/* ----- O que dizem os comentaristas (obras clássicas em domínio público, sem IA) ----- */
+function secaoComentarios(livro, cap, verso) {
+  const s = secao("O que dizem os comentaristas", `Comentários clássicos sobre ${nomeRef(livro, cap, verso)}, em domínio público. Os originais estão em inglês: toque em “Traduzir” para ler em português.`, null);
+  const lista = el("div", { class: "comentarios" });
+  const status = carregando("Reunindo os comentaristas…");
+  s.corpo.append(status, lista);
+  let achou = 0, pendentes = 0;
+  const minha = geracao;
+  pendentes = fontes.COMENTARIOS.filter(o => (livro.n >= 40 ? o.nt : o.at)).length;
+  fontes.comentarios(livro.n, cap, verso, (obra, r) => {
+    if (minha !== geracao) return;
+    pendentes--;
+    if (r && r.texto) { achou++; lista.append(cartaoComentario(obra, r)); }
+    if (pendentes <= 0) status.replaceWith(achou ? el("p", { class: "fonte-nota", text: "Fonte: Free Use Bible API (bible.helloao.org). Obras em domínio público." }) : el("p", { class: "sub", text: "Nenhum dos comentaristas clássicos tem nota específica sobre este versículo. Experimente o versículo vizinho ou os links em “Mais na internet”." }));
+  });
+  return s;
+}
+
+// Tradutor embutido do navegador (inglês → português), criado uma vez e reaproveitado.
+// Só é oferecido se o navegador confirmar, em até 3 s, que consegue traduzir.
+let tradutorDisponivel = null;
+function tradutorOk() {
+  if (!tradutorDisponivel) {
+    tradutorDisponivel = !("Translator" in self) ? Promise.resolve(false) : Promise.race([
+      self.Translator.availability({ sourceLanguage: "en", targetLanguage: "pt" }).then(a => a === "available" || a === "downloadable", () => false),
+      new Promise(ok => setTimeout(() => ok(false), 3000))
+    ]);
   }
+  return tradutorDisponivel;
+}
+let tradutorPromessa = null;
+function obterTradutor(progresso) {
+  if (!tradutorPromessa) {
+    const criar = self.Translator.create({
+      sourceLanguage: "en", targetLanguage: "pt",
+      monitor(m) { m.addEventListener("downloadprogress", e => progresso && progresso(Math.round((e.loaded || 0) * 100))); }
+    });
+    const limite = new Promise((_, falha) => setTimeout(() => falha(new Error("demorou")), 60000));
+    tradutorPromessa = Promise.race([criar, limite]);
+    tradutorPromessa.catch(() => { tradutorPromessa = null; });
+  }
+  return tradutorPromessa;
+}
+
+function cartaoComentario(obra, r) {
+  const paragrafos = r.texto.split(/\n+/).map(t => t.trim()).filter(Boolean);
+  const LIMITE = 650;
+  let curto = "";
+  for (const p of paragrafos) { if (curto.length > LIMITE) break; curto += (curto ? "\n\n" : "") + p; }
+  const longo = curto.length < r.texto.length - 20;
+  const corpo = el("div", { class: "leitura com-texto" });
+  const pintar = t => corpo.replaceChildren(...t.split(/\n+/).filter(Boolean).map(p => el("p", { text: p })));
+  pintar(curto.length > LIMITE * 1.6 ? curto.slice(0, LIMITE) + "…" : curto);
+  let aberto = false, traduzido = false;
+  const btnMais = longo ? el("button", { class: "linkbtn", type: "button", text: "Ler comentário completo" }) : null;
+  if (btnMais) btnMais.onclick = () => { aberto = !aberto; traduzido = false; pintar(aberto ? r.texto : curto); btnMais.textContent = aberto ? "Mostrar menos" : "Ler comentário completo"; };
+  const textoAtual = () => (aberto ? r.texto : curto);
+  const acoes = el("div", { class: "row" },
+    btnMais,
+    el("a", { class: "linkbtn", href: traduzirLink(textoAtual()), target: "_blank", rel: "noopener", text: "Traduzir (Google)", onclick: e => { e.currentTarget.href = traduzirLink(textoAtual()); } }));
+  // tradução dentro da página, quando o navegador tem tradutor embutido (Chrome no computador)
+  tradutorOk().then(ok => { if (!ok) return;
+    const b = el("button", { class: "btn", type: "button", text: "Traduzir aqui" });
+    b.onclick = async () => {
+      if (traduzido) { pintar(textoAtual()); traduzido = false; b.textContent = "Traduzir aqui"; return; }
+      b.disabled = true; b.textContent = "Traduzindo…";
+      try {
+        const t = await obterTradutor(p => { b.textContent = `Baixando o tradutor (só na 1ª vez)… ${p}%`; });
+        b.textContent = "Traduzindo…";
+        const partes = textoAtual().split(/\n+/).filter(Boolean);
+        const out = [];
+        for (const p of partes) out.push(await t.translate(p));
+        pintar(out.join("\n\n")); traduzido = true; b.textContent = "Ver original";
+      } catch { b.textContent = "Use o Google ao lado"; }
+      finally { b.disabled = false; }
+    };
+    acoes.prepend(b);
+  });
+  return el("article", { class: "comentario" },
+    el("div", { class: "com-autor" }, el("strong", { text: obra.nome }), el("span", { text: " · " + obra.obra + (r.trecho ? ` · comenta os versículos ${r.trecho}` : "") })),
+    corpo, acoes);
 }
 
 /* ----- Comparar traduções ----- */

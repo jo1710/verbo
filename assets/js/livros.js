@@ -80,6 +80,13 @@ export const BIBLEHUB = ["genesis", "exodus", "leviticus", "numbers", "deuterono
   "galatians", "ephesians", "philippians", "colossians", "1_thessalonians", "2_thessalonians", "1_timothy", "2_timothy", "titus", "philemon",
   "hebrews", "james", "1_peter", "2_peter", "1_john", "2_john", "3_john", "jude", "revelation"];
 
+// Códigos padrão (USFM) de cada livro, usados pela Free Use Bible API (bible.helloao.org)
+export const USFM = ["GEN", "EXO", "LEV", "NUM", "DEU", "JOS", "JDG", "RUT", "1SA", "2SA", "1KI", "2KI", "1CH", "2CH", "EZR", "NEH", "EST",
+  "JOB", "PSA", "PRO", "ECC", "SNG", "ISA", "JER", "LAM", "EZK", "DAN", "HOS", "JOL", "AMO", "OBA", "JON", "MIC", "NAM", "HAB", "ZEP",
+  "HAG", "ZEC", "MAL", "MAT", "MRK", "LUK", "JHN", "ACT", "ROM", "1CO", "2CO", "GAL", "EPH", "PHP", "COL", "1TH", "2TH", "1TI", "2TI",
+  "TIT", "PHM", "HEB", "JAS", "1PE", "2PE", "1JN", "2JN", "3JN", "JUD", "REV"];
+export const numeroPorUSFM = codigo => USFM.indexOf(String(codigo).toUpperCase()) + 1;
+
 // Título do artigo de cada livro na Wikipédia em português (quando o nome do livro sozinho é ambíguo, a busca usa este)
 export const wikiBusca = livro => (livro.n >= 40 && livro.n <= 43 ? "Evangelho segundo " + livro.nome : (livro.n === 44 ? "Atos dos Apóstolos" : livro.n >= 45 && livro.n <= 65 ? "Epístola " + livro.nome : "Livro de " + livro.nome));
 

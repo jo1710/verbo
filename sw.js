@@ -1,10 +1,10 @@
 // Service worker: guarda os arquivos do site para abrir rápido e permitir
 // instalar como aplicativo no celular. As consultas à Bíblia vão sempre à internet,
 // com o que já foi visto servindo de reserva quando a conexão falha.
-const VERSAO = "verbo-v2";
+const VERSAO = "verbo-v3";
 const ARQUIVOS = [
   "./", "index.html", "manifest.webmanifest",
-  "assets/css/estilo.css", "assets/js/app.js", "assets/js/api.js", "assets/js/livros.js", "assets/js/config.js",
+  "assets/css/estilo.css", "assets/js/app.js", "assets/js/api.js", "assets/js/fontes.js", "assets/js/livros.js", "assets/js/config.js",
   "assets/img/icone.svg", "assets/img/icone-192.png", "assets/img/icone-512.png"
 ];
 

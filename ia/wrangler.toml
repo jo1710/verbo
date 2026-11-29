@@ -1,0 +1,12 @@
+name = "verbo-ia"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Endereço do seu site no GitHub Pages (sem barra no final). Só ele poderá usar a IA.
+# Ex.: "https://seuusuario.github.io"
+ORIGEM_PERMITIDA = "https://SEU-USUARIO.github.io"
+
+# A chave da API fica em segredo, fora deste arquivo:
+#   npx wrangler secret put ANTHROPIC_API_KEY

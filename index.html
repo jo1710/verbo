@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Verbo · Estudo Bíblico</title>
+  <meta name="description" content="Estude a Bíblia: digite um versículo ou uma palavra e veja o texto, o significado no hebraico e no grego, referências cruzadas e o contexto.">
+  <meta name="theme-color" content="#1E5F6B">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/img/icone.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/icone-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Figtree:wght@400;500;600;700&family=Noto+Serif+Hebrew:wght@400;600&display=swap">
+  <link rel="stylesheet" href="assets/css/estilo.css">
+</head>
+<body>
+  <div class="pagina">
+    <header class="topo">
+      <a class="marca" href="./" aria-label="Verbo, página inicial">
+        <img src="assets/img/icone.svg" alt="" width="36" height="36">
+        <span><small>Estudo bíblico</small><strong>Verbo</strong></span>
+      </a>
+      <div class="ferramentas">
+        <label class="sr" for="traducao">Tradução</label>
+        <select id="traducao" title="Tradução da Bíblia"></select>
+        <button class="btn" id="letraMenos" type="button" aria-label="Diminuir letra">A−</button>
+        <button class="btn" id="letraMais" type="button" aria-label="Aumentar letra">A+</button>
+      </div>
+    </header>
+
+    <form class="busca" id="busca" role="search">
+      <label for="q">Digite um versículo, um capítulo ou uma palavra</label>
+      <div class="linha">
+        <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Ex.: João 3:16, Salmos 23, graça">
+        <button class="btn principal" type="submit">Estudar</button>
+      </div>
+      <div class="dicas">
+        <span>Experimente:</span>
+        <button type="button" class="chip" data-q="Romanos 8:28">Romanos 8:28</button>
+        <button type="button" class="chip" data-q="Salmos 23">Salmos 23</button>
+        <button type="button" class="chip" data-q="misericórdia">misericórdia</button>
+        <button type="button" class="chip" data-q="bom pastor">bom pastor</button>
+      </div>
+      <details class="indice" id="indice">
+        <summary>Ver todos os livros</summary>
+        <div id="indiceCorpo"></div>
+      </details>
+    </form>
+
+    <main id="vista" aria-live="polite"></main>
+
+    <section class="bloco" id="historico" hidden>
+      <h3>Estudados recentemente</h3>
+      <div class="chips" id="historicoLista"></div>
+      <button class="link" id="limparHist" type="button">Limpar lista</button>
+    </section>
+
+    <footer class="rodape">
+      <p><strong>De onde vêm os dados:</strong> textos bíblicos, texto original (Códice de Leningrado e Novo Testamento grego de Tischendorf), números de Strong e léxicos de Strong, Brown-Driver-Briggs, Thayer e Gesenius pela API aberta <a href="https://bolls.life" target="_blank" rel="noopener">bolls.life</a>. Resumos da <a href="https://pt.wikipedia.org" target="_blank" rel="noopener">Wikipédia</a> e links para o Bible Hub, Blue Letter Bible e Bible Gateway. Referências cruzadas das notas da Tradução Brasileira, da NAA e da ARC. Os direitos de cada tradução pertencem aos seus editores.</p>
+      <p>Feito com carinho para estudar a Palavra. “No princípio era o Verbo, e o Verbo estava com Deus, e o Verbo era Deus” (João 1:1).</p>
+    </footer>
+  </div>
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
